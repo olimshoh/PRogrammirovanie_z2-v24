@@ -7,18 +7,19 @@ namespace VstrechiProgram
 {
     public partial class Form1 : Form
     {
-        
         public Form1()
         {
             InitializeComponent();
         }
+
         private void buttonAdd_Click(object sender, EventArgs e)
         {
             TVstrechi vstrechi = new TVstrechi();
             vstrechi.nazvanie = Convert.ToString(textBoxName.Text);
-            vstrechi.vremya = Convert.ToDouble(textBoxTime.Text);
+            vstrechi.vremya = Convert.ToInt32(textBoxTime.Text);   // int, не double
             listBoxMeetings.Items.Add(vstrechi);
         }
+
         private void buttonFind_Click(object sender, EventArgs e)
         {
             if (listBoxMeetings.Items.Count == 0)
@@ -27,26 +28,29 @@ namespace VstrechiProgram
                 return;
             }
 
-            TVstrechi latest = null; // самая поздняя встреча
-            double maxTime = double.MinValue;
+            int sum = 0;      // сумма числовых частей
+            int count = 0;    // количество подходящих элементов
 
             foreach (var item in listBoxMeetings.Items)
             {
                 TVstrechi meeting = item as TVstrechi;
-                if (meeting != null && meeting.vremya < 12 && meeting.vremya > maxTime)
+                if (meeting != null && meeting.nazvanie.Length > 5)
                 {
-                    maxTime = meeting.vremya;
-                    latest = meeting;
+                    sum += meeting.vremya;
+                    count++;
                 }
             }
 
-            if (latest != null)
-                labelResult.Text = $"Самая поздняя встреча до 12: {latest.nazvanie} в {latest.vremya}";
+            if (count > 0)
+            {
+                double average = (double)sum / count;
+                labelResult.Text = $"Среднее: {average:F2} (элементов: {count})";
+            }
             else
-                labelResult.Text = "Нет встреч до 12 часов";
+            {
+                labelResult.Text = "Нет элементов со строкой длиннее 5 символов";
+            }
         }
-
-
 
         private void buttonDelate_Click(object sender, EventArgs e)
         {
@@ -54,7 +58,6 @@ namespace VstrechiProgram
                 listBoxMeetings.Items.RemoveAt(listBoxMeetings.SelectedIndex);
             else
                 MessageBox.Show("Не выбран элемент в списке", "Информация");
-            
         }
     }
 }
